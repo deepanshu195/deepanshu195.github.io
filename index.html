@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deepanshu Garg | Senior Software Engineer</title>
+<meta name="description" content="Senior Software Engineer with 7+ years of experience building scalable backend systems for fintech products: transaction processing, card management and repayments.">
+<meta name="theme-color" content="#0b1017">
+<meta property="og:title" content="Deepanshu Garg | Senior Software Engineer">
+<meta property="og:description" content="Scalable backend systems for fintech products: transaction processing, card management and repayments.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%232f6fe4'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
+<script>(function(d){d.classList.add('js');var t;try{t=localStorage.getItem('theme')}catch(e){}d.dataset.theme=t==='light'?'light':'dark'})(document.documentElement)</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar">
+  <a class="bar-name" href="#top">Deepanshu Garg</a>
+  <button class="theme" id="theme" type="button" aria-label="Switch to light theme">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></g><path class="moon" d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2Z"/></svg>
+  </button>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav id="nav" aria-label="Main">
+    <a href="#work">Work</a>
+    <a href="#experience">Experience</a>
+    <a href="#skills">Skills</a>
+    <a href="#contact">Contact</a>
+    <a class="nav-cv" href="assets/Deepanshu_Garg_Resume.pdf" download>Resume</a>
+  </nav>
+</header>
+
+<main id="main">
+  <div class="route" aria-hidden="true">
+    <svg class="route-ahead"><path/></svg>
+    <div class="route-done"><svg><defs><linearGradient id="ink" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1600" spreadMethod="reflect"><stop offset="0"/><stop offset=".5"/><stop offset="1"/></linearGradient></defs><path/></svg></div>
+    <div class="token"></div>
+  </div>
+
+  <section class="hero" id="top" data-nav="">
+    <div class="hero-seal"><canvas id="seal" aria-hidden="true"></canvas><i class="wp"></i></div>
+    <i class="wp wp-r hero-wp"></i>
+    <div class="wrap hero-in">
+      <h1>Deepanshu Garg</h1>
+      <div class="hero-text">
+        <p class="role">Senior Software Engineer</p>
+        <p class="lede">I build the backend systems that move money: transaction processing, card management and repayments, designed to scale and to keep working when something fails.</p>
+        <p class="actions">
+          <a class="btn btn-main" href="#work">See the systems</a>
+          <a class="btn" href="assets/Deepanshu_Garg_Resume.pdf" download>Download resume</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="about" data-nav="" aria-label="Summary">
+    <i class="wp wp-r" style="top:22%"></i><i class="wp wp-r" style="top:74%"></i>
+    <div class="wrap">
+      <p class="big" data-words>Senior Software Engineer with <em>7+ years</em> of experience building scalable backend systems for <em>fintech products</em>. Owning critical backend services, integrating with <em>payment networks</em> and <em>payment gateways</em>, and delivering resilient, high-performance systems through scalable architecture and <em>fault-tolerant design</em>.</p>
+    </div>
+  </section>
+
+  <section class="platform" id="work" data-nav="work" aria-labelledby="h-platform">
+    <i class="wp wp-l" style="top:7%"></i><i class="wp wp-l" style="top:93%"></i>
+    <div class="wrap sys-head">
+      <h2 id="h-platform">Payment Transaction Processing Platform</h2>
+      <p>A mission-critical platform at Slice that performs account validations and enforces business rules for financial transactions, within a microservices architecture.</p>
+    </div>
+
+    <div class="stage-track">
+      <div class="stage">
+        <div class="stage-top wrap">
+          <p class="rps"><output id="rps" for="rate">90</output><span>requests per second</span></p>
+          <p class="stage-note">Throughput went from 15 RPS to 90 RPS. Requests enter below at the real rate, one dot each. <span class="extra">The response returns once the outbox commits, then the event goes to Kafka.</span></p>
+        </div>
+        <div class="flow">
+          <canvas id="flow" role="img" aria-label="Simplified illustration: a load balancer spreads requests, each is validated, then a downstream call is made behind a circuit breaker with retries. The result is committed with a transactional outbox, the response returns, and the event is relayed to Kafka."></canvas>
+          <ol class="flow-labels" aria-hidden="true"><li>Load balancer</li><li>Validate</li><li>Downstream call<small>Circuit breaker, retry</small></li><li>Transactional outbox</li><li>Kafka</li></ol>
+        </div>
+        <div class="controls wrap">
+          <label class="rate"><span>Before <b>15</b></span><input id="rate" type="range" min="15" max="90" value="90" aria-label="Requests per second"><span>After <b>90</b></span></label>
+          <button class="btn btn-light" id="trip" type="button">Fail the downstream</button>
+          <p class="breaker" id="breaker" role="status">Closed: calls go through</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap notes">
+      <div class="note rise"><h3>Removing bottlenecks</h3><p>Architected high-throughput workflows using Java, AWS and Apache Kafka. Database optimization, strategic caching and asynchronous processing cleared the critical bottlenecks for a roughly 6x increase.</p></div>
+      <div class="note rise"><h3>Containing failure</h3><p>Implemented Circuit Breaker and fault-tolerance patterns to improve scalability, resilience and service reliability, which helped to increase the overall success rate.</p></div>
+      <div class="note rise"><h3>AI-assisted development</h3><p>Used Cursor with Model Context Protocol (MCP) integrations for GitHub, Confluence and Jira to explore the codebase, trace dependencies and generate implementation plans for features, bug fixes and PR reviews.</p></div>
+    </div>
+  </section>
+
+  <section class="cms" data-nav="work" aria-labelledby="h-cms">
+    <i class="wp wp-r" style="top:16%"></i><i class="wp wp-r" style="top:86%"></i>
+    <div class="wrap">
+      <div class="sys-head">
+        <h2 id="h-cms">Card Management System</h2>
+        <p>Owned the User and Account modules at Slice, building microservices for account management, user operations and secure transaction validation.</p>
+      </div>
+      <div class="router" id="router">
+        <svg aria-hidden="true"></svg>
+        <div class="packet" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="node n-npci">NPCI</div>
+        <div class="node n-iserv">iServU</div>
+        <div class="node n-int"><span>Integration layer</span><small>Serialize, deserialize, route</small></div>
+        <div class="services" role="group" aria-label="Send a request to a service">
+          <button class="node" type="button" data-svc="User">User</button>
+          <button class="node" type="button" data-svc="Account">Account</button>
+          <button class="node" type="button" data-svc="Transaction">Transaction</button>
+        </div>
+      </div>
+      <p class="router-say" id="router-say">Choose a service to route a request to it.</p>
+      <div class="two">
+        <p class="rise">Designed and implemented the integration layer with NPCI through iServU, handling request serialization and deserialization and secure routing of transaction requests across internal banking services.</p>
+        <p class="rise">Developed reusable integration components and APIs connecting NPCI with the User, Account and Transaction services, supporting production traffic of <strong>100+ requests per minute</strong>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="repay" data-nav="work" aria-labelledby="h-repay">
+    <i class="wp wp-l" style="top:16%"></i><i class="wp wp-l" style="top:86%"></i>
+    <div class="wrap repay-grid">
+      <div class="repay-copy">
+        <h2 id="h-repay">Repayments</h2>
+        <p class="rise">Architected and developed a scalable Repayment Platform at Slice, integrating with Juspay and Razorpay for secure payment processing across multiple repayment channels.</p>
+        <p class="rise">Designed the Backend-for-Frontend (BFF) and resilient payment workflows using idempotency, retry mechanisms and notification fan-out, for reliable processing and customer communication.</p>
+        <p class="rise">Delivered a highly available platform capable of handling <strong>100 RPS</strong> during peak monthly repayment cycles.</p>
+      </div>
+      <div class="till" id="till">
+        <p class="till-lead">Tap Pay as often as you like. Idempotency means you only pay once.</p>
+        <fieldset class="gate"><legend class="vh">Payment gateway</legend>
+          <label><input type="radio" name="gw" value="Juspay" checked><span>Juspay</span></label>
+          <label><input type="radio" name="gw" value="Razorpay"><span>Razorpay</span></label>
+        </fieldset>
+        <div class="till-well" aria-hidden="true"><div class="slot"></div><div class="fan"><i></i><i></i><i></i><i></i><i></i></div></div>
+        <button class="pay" id="pay" type="button">Pay</button>
+        <dl class="tally"><div><dt>Taps</dt><dd id="taps">0</dd></div><div><dt>Payments made</dt><dd id="paid">0</dd></div></dl>
+        <p class="till-say" id="till-say" role="status">Ready</p>
+        <button class="reset" id="reset" type="button">Start over</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="exp" id="experience" data-nav="experience" aria-labelledby="h-exp">
+    <i class="wp wp-r" style="top:12%"></i><i class="wp wp-r" style="top:88%"></i>
+    <div class="wrap">
+      <h2 id="h-exp">Experience</h2>
+      <div class="tenure" aria-hidden="true">
+        <a tabindex="-1" href="#r-globussoft" data-row="r-globussoft" style="--m:5"></a>
+        <a tabindex="-1" href="#r-mountblue" data-row="r-mountblue" style="--m:19"><span>MountBlue</span></a>
+        <a tabindex="-1" href="#r-slice1" data-row="r-slice1" style="--m:19"><span>Slice</span></a>
+        <a tabindex="-1" href="#r-slice2" data-row="r-slice2" style="--m:48"><span>Slice, Senior</span></a>
+      </div>
+      <div class="tenure-ends" aria-hidden="true"><span>Sep 2018</span><span>Apr 2026</span></div>
+
+      <ol class="ledger">
+        <li id="r-slice2" class="rise"><p class="when">May 2022 – Apr 2026</p><div><h3>Slice</h3><p class="as">Senior Software Engineer</p></div><p class="did">Owned and enhanced the <a href="#work">Payment Transaction Processing Platform</a>, and owned the User and Account modules of the <a href="#h-cms">Card Management System</a>.</p></li>
+        <li id="r-slice1" class="rise"><p class="when">Oct 2020 – Apr 2022</p><div><h3>Slice</h3><p class="as">Software Engineer</p></div><p class="did">Architected and developed the <a href="#h-repay">Repayment Platform</a>, including its Backend-for-Frontend and payment gateway integrations.</p></li>
+        <li id="r-mountblue" class="rise"><p class="when">Mar 2019 – Sep 2020</p><div><h3>MountBlue</h3><p class="as">Software Engineer</p></div><p class="did">Modernized the internal engineering platform by migrating its frontend from Angular to React, establishing the baseline architecture for later product enhancements and internal tooling. Developed backend services and REST APIs in Java.</p></li>
+        <li id="r-globussoft" class="rise"><p class="when">Sep 2018 – Jan 2019</p><div><h3>Globussoft</h3><p class="as">Software Engineer</p></div><p class="did">Built a web application with the Laravel framework: RESTful APIs, secure user authentication and multi-session (multi-device) login support.</p></li>
+      </ol>
+
+      <div class="edu rise">
+        <h2>Education</h2>
+        <div><h3>Vellore Institute of Technology, Vellore</h3><p>Bachelor of Technology, ECE</p><p class="when">2013 – 2017</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="skills" id="skills" data-nav="skills" aria-labelledby="h-skills">
+    <i class="wp wp-l" style="top:14%"></i><i class="wp wp-l" style="top:86%"></i>
+    <div class="wrap skills-grid">
+      <div>
+        <h2 id="h-skills">Skills</h2>
+        <dl class="kit" id="kit">
+          <div><dt>Languages</dt><dd><span>Java 17</span><span>Node.js 16</span></dd></div>
+          <div><dt>Frameworks</dt><dd><span>Spring Boot 3</span><span>Express</span></dd></div>
+          <div><dt>Databases</dt><dd><span>PostgreSQL 11</span><span>MySQL</span><span>MongoDB</span><span>Redis</span></dd></div>
+          <div><dt>Messaging and APIs</dt><dd><span>Apache Kafka</span><span>REST</span><span>AWS SQS</span></dd></div>
+          <div><dt>Cloud and DevOps</dt><dd><span>AWS</span><span>Docker</span><span>Kubernetes</span></dd></div>
+          <div><dt>Observability</dt><dd><span>Grafana</span><span>Elastic APM</span><span>ELK</span></dd></div>
+          <div><dt>Architecture</dt><dd><span>Microservices</span><span>Event-driven</span><span>Monolith</span></dd></div>
+          <div><dt>AI tools</dt><dd><span>Cursor</span><span>Claude</span><span>Ollama</span></dd></div>
+        </dl>
+      </div>
+      <div class="skill-seal" aria-hidden="true"><canvas id="seal2"></canvas><p id="seal-name">Languages</p></div>
+    </div>
+  </section>
+
+  <section class="contact" id="contact" data-nav="contact" aria-labelledby="h-contact">
+    <div class="wrap contact-grid">
+      <div class="contact-copy">
+        <h2 id="h-contact">Let’s talk</h2>
+        <p>The best ways to reach me are email and LinkedIn. My full resume is here to take with you.</p>
+      </div>
+      <div class="printer">
+        <i class="wp contact-wp"></i>
+        <div class="mouth"><i class="wp"></i></div>
+        <div class="paper" id="paper">
+          <p class="paper-to">Deepanshu Garg<span>Senior Software Engineer</span></p>
+          <div class="line"><span>Email</span><a href="mailto:deepanshugarg195@gmail.com">deepanshugarg195@<wbr>gmail.com</a><button type="button" id="copy">Copy address</button></div>
+          <div class="line"><span>LinkedIn</span><a href="https://www.linkedin.com/in/deepanshu-garg-744514106/" target="_blank" rel="noopener">deepanshu-garg-744514106</a></div>
+          <a class="btn btn-main paper-cv" href="assets/Deepanshu_Garg_Resume.pdf" download>Download resume <small>PDF, 2 pages</small></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="script.js" defer></script>
+</body>
+</html>
