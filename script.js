@@ -132,7 +132,7 @@ function layout() {
   const d = pts.map(([x, y], i) => { if (!i) return `M${x} ${y}`; const [a, b] = pts[i - 1], m = (b + y) / 2; return `C${a} ${m} ${x} ${m} ${x} ${y}`; }).join('');
   $$('.route svg').forEach(s => { s.setAttribute('width', W); s.setAttribute('height', H); });
   $$('.route svg > path').forEach(p => p.setAttribute('d', d));
-  sections = $$('main > section').map(e => ({ top: e.offsetTop, nav: e.dataset.nav }));
+  sections = $$('main > section').map(e => ({ top: e.offsetTop, nav: e.dataset.nav, key: e.className }));
   onScroll();
 }
 function xAt(y) {
@@ -143,15 +143,16 @@ function xAt(y) {
   return mix(x0, x1, lo * lo * (3 - 2 * lo));
 }
 const big = $('.big'), track = $('.stage-track'), rate = $('#rate'), navLinks = $$('#nav a[href^="#"]');
-let rateOwned = calm, curNav = null, queued = false;
+let rateOwned = calm, curNav = null, queued = false, aim = 0, curSec = 'hero', wake = () => {};
 function onScroll() {
   queued = false; if (!pts.length) return;
   const y = scrollY, vh = innerHeight, p = clamp(y / Math.max(1, docH - vh));
   const probe = y + vh * (.5 + .35 * smooth((p - .85) / .15)), start = pts[0][1];
   const ty = clamp(mix(start, probe, smooth(y / (vh * .4))), start, pts[pts.length - 1][1]);
   token.style.transform = `translate(${xAt(ty)}px,${ty}px) scale(${calm ? 1 : clamp((y / vh - .3) / .35)})`;
-  done.style.height = ty + 'px';
+  aim = ty; if (innerWidth <= 760) done.style.height = ty + 'px';
   let cur = sections[0]; for (const s of sections) if (s.top <= probe) cur = s;
+  curSec = cur.key; wake();
   if (cur.nav !== curNav) { curNav = cur.nav; navLinks.forEach(a => a.classList.toggle('on', a.hash === '#' + curNav)); }
   if (words.length) {
     const r = big.getBoundingClientRect();
@@ -183,7 +184,7 @@ rate.addEventListener('input', () => { rateOwned = true; setRate(+rate.value); }
   const yOf = (x, l) => mid() + (l - (LANES - 1) / 2) * (H * .62 / (LANES - 1)) *
     (x < OUT ? smooth((x - LB) / .08) * (1 - smooth((x - DOWN - .03) / (OUT - DOWN - .05))) : smooth((x - OUT - .02) / .1));
   const size = () => { const d = Math.min(devicePixelRatio || 1, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * d; cv.height = H * d; c.setTransform(d, 0, 0, d, 0, 0); };
-  const set = s => { state = s; timer = 0; say.textContent = SAY[s]; trip.disabled = s !== 'closed'; };
+  const set = s => { state = s; timer = 0; say.textContent = SAY[s]; trip.disabled = s !== 'closed'; dispatchEvent(new CustomEvent('breaker', { detail: s })); };
   const box = (x, y, w, h, r, col) => { c.fillStyle = col; c.beginPath(); c.roundRect(x - w / 2, y - h / 2, w, h, r); c.fill(); };
   function base() {
     const m = mid(), tall = H * .7, ry = resY(); c.clearRect(0, 0, W, H); c.lineWidth = 1; c.strokeStyle = ink.line;
@@ -367,6 +368,111 @@ if (!calm) {
     try { await navigator.clipboard.writeText(t); } catch { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); ok = document.execCommand('copy'); a.remove(); cp.focus(); }
     cp.textContent = ok ? 'Copied' : 'Copy failed'; setTimeout(() => cp.textContent = 'Copy address', 2000);
   });
+}
+
+/* ---------- The guide: rides the route, explains each section, shares facts when you pause ---------- */
+{
+  const EXPLAIN = {
+    hero: 'Hi, I’m your guide. Scroll down and I’ll fly along and explain each part.',
+    about: 'The short version: 7+ years building backend systems for fintech products.',
+    platform: 'This platform checks and processes payments. It went from 15 to 90 requests a second. Try failing the downstream!',
+    cms: 'Cards live here. Requests come from NPCI through iServU and get routed. Pick a service and watch one travel.',
+    repay: 'This is how customers pay back. Tap Pay as fast as you like, you’ll still only pay once.',
+    exp: 'The journey so far: Globussoft, then MountBlue, then Slice, growing from Software Engineer to Senior.',
+    skills: 'The toolbox: Java and Spring Boot, plus the databases, Kafka and cloud tools that keep things moving.',
+    contact: 'Last stop! Email, LinkedIn and the full resume are all on this receipt.'
+  };
+  /* Add or edit facts here. They play in random order without repeats. */
+  const FACTS = [
+    'Java was first called Oak, after a tree outside its creator’s office. Then a trademark got in the way. Trees have good lawyers.',
+    'Every compiled Java class starts with the hex word CAFEBABE. Yes, on purpose. Yes, still.',
+    'Kafka is named after writer Franz Kafka because it is “optimized for writing”. Turning into a giant bug is not a feature.',
+    'MySQL is named after its co-founder’s daughter, My. MariaDB is named after her younger sister, Maria. No pressure, kids.',
+    'MongoDB is short for “humongous”. So is the query you forgot to index.',
+    'Spring got its name as the fresh start after the “winter” of J2EE. Some XML files never thawed.',
+    'Docker’s whale is called Moby Dock. The community voted, and for once the internet chose well.',
+    'Kubernetes is Greek for helmsman. Its logo has seven spokes because the project was code-named after Seven of Nine from Star Trek.',
+    'Amazon SQS was previewed in 2004, before S3 and EC2. Even the cloud began by standing in a queue.',
+    'Grafana began as a fork of Kibana. So the dashboards in this toolbox are basically cousins.',
+    'PostgreSQL’s name goes back to “post-Ingres”, the database it followed. Naming things: solved by adding “post”.',
+    'HTTP 418 means “I’m a teapot”. It began as an April Fools’ joke in 1998 and is now officially reserved.',
+    'Node.js creator Ryan Dahl gave a famous talk on what he regrets about Node, and unveiled Deno in it. Same letters, second try.'
+  ];
+  const g = $('#guide'), body = $('.g-body', g), eyes = $('.g-eyes', g), bub = $('#bubble'), tag = $('#bubble-tag'), txt = $('#bubble-text');
+  const wide = matchMedia('(min-width:761px)'), told = new Set(); let hushed = false; try { hushed = sessionStorage.getItem('hush') === '1'; } catch {}
+  let Y = null, X = 0, tilt = 0, thrust = 1, raf = 0, last = 0, moved = performance.now(), shownAt = 0, hideAt = 0, kind = '', facts = 0, deck = [], drop = null, trouble = false;
+
+  const place = () => {
+    const end = pts[pts.length - 1][1], lift = wide.matches ? 40 * smooth((Y - end + 180) / 180) : 0, y = Y - lift, W = main.clientWidth;
+    g.style.transform = `translate(${X}px,${y}px)`;
+    if (bub.hidden) return;
+    if (!wide.matches) { bub.style.transform = ''; return; }
+    const left = X > W / 2, w = bub.offsetWidth, h = bub.offsetHeight, x = clamp(left ? X - 34 - w : X + 34, 12, W - w - 12);
+    if (drop === null) {   /* once per message: the nearby height that covers the least text */
+      const solid = $$('main :is(h1,h2,h3,p,dt,dd,.node,.btn,.rps,.rate,.flow,.till,.line,.tenure)').filter(e => !bub.contains(e)).map(e => { const q = e.getBoundingClientRect(); return { top: q.top, bottom: q.bottom, left: q.left, right: q.right, k: e.matches('.node,.btn,.till,.rate') ? 6 : 1 }; }).filter(q => q.bottom > 0 && q.top < innerHeight);
+      let best = Infinity;
+      for (const o of [-h + 4, -h / 2, -16, 30, -h - 40, 90, 125]) {
+        const t = y + o - scrollY; if (t < 78 || t + h > innerHeight - 10) continue;
+        const cost = solid.reduce((s, q) => s + Math.max(0, Math.min(q.right, x + w) - Math.max(q.left, x)) * Math.max(0, Math.min(q.bottom, t + h) - Math.max(q.top, t)) * q.k, 0);
+        if (cost < best - 200) { best = cost; drop = o; }
+      }
+      if (drop === null) drop = -h + 4;
+    }
+    bub.classList.toggle('left', left); bub.classList.toggle('low', drop > -h / 2);
+    bub.style.transform = `translate(${x}px,${Math.max(scrollY + 78, y + drop)}px)`;
+  };
+  const step = now => {
+    const dt = Math.min(.05, (now - last) / 1000) || .016; last = now;
+    const was = Y, wasX = X;
+    if (Y === null || calm || !wide.matches) Y = aim; else { Y = mix(Y, aim, 1 - Math.pow(.0006, dt)); Y = aim + clamp(Y - aim, -60, 60); }
+    X = xAt(Y);
+    const vy = was === null ? 0 : (Y - was) / dt, vx = was === null ? 0 : (X - wasX) / dt, k = 1 - Math.pow(.004, dt);
+    if (!calm) {
+      const side = X > main.clientWidth / 2 ? -1 : 1;
+      tilt = mix(tilt, clamp(vx / 22, -34, 34) + side * clamp(vy / 45, -12, 24), k); thrust = mix(thrust, clamp(1 - vy / 700, .35, 2.1), k);
+      body.style.transform = `rotate(${tilt.toFixed(1)}deg)`; g.style.setProperty('--thrust', thrust.toFixed(2));
+      g.classList.toggle('fall', vy > 160); g.classList.toggle('rise-up', vy < -160);
+    }
+    if (wide.matches) done.style.height = Y + 'px';
+    place();
+    raf = was === null || Math.abs(aim - Y) > .3 || Math.abs(tilt) > .3 || Math.abs(thrust - 1) > .02 ? requestAnimationFrame(step) : 0;
+  };
+  wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); } };
+
+  const hide = () => { bub.classList.remove('in'); g.classList.remove('talk', 'wave'); kind = ''; hideAt = 0; setTimeout(() => { if (!kind) bub.hidden = true; }, calm ? 0 : 220); };
+  const speak = (k, text, ms, label = '') => {
+    kind = k; tag.textContent = label; tag.hidden = !label; txt.textContent = text; bub.hidden = false; drop = null; place(); void bub.offsetWidth; bub.classList.add('in');
+    shownAt = performance.now(); hideAt = shownAt + ms; g.classList.add('talk'); setTimeout(() => g.classList.remove('talk'), 2200);
+  };
+  const explain = s => { told.add(s); speak('explain', s === 'hero' && !wide.matches ? 'Hi, I’m your guide. As you scroll, tap the glowing coin and I’ll explain what you’re looking at.' : EXPLAIN[s], 6500); if (s === 'hero') g.classList.add('wave'); };
+  const fact = () => { if (!deck.length) deck = FACTS.slice().sort(() => Math.random() - .5); speak('fact', deck.pop(), 8500, 'Fun fact'); };
+
+  addEventListener('scroll', () => { moved = performance.now(); facts = 0; if (kind === 'fact') hide(); }, { passive: true });
+  for (const e of ['pointerdown', 'keydown', 'input']) addEventListener(e, ev => { if (!g.contains(ev.target)) moved = performance.now(); }, { passive: true });
+  g.addEventListener('click', () => {
+    hushed = false; try { sessionStorage.removeItem('hush'); } catch {}
+    bub.setAttribute('aria-live', 'polite'); facts = 0; moved = performance.now();
+    kind === 'explain' || kind === 'fact' ? fact() : explain(curSec);
+  });
+  $('#hush').addEventListener('click', () => { hushed = true; try { sessionStorage.setItem('hush', '1'); } catch {} bub.removeAttribute('aria-live'); hide(); g.focus({ preventScroll: true }); });
+  /* Reacts to the circuit breaker demo */
+  addEventListener('breaker', e => {
+    const s = e.detail; trouble = s === 'failing' || s === 'open';
+    if (hushed || curSec !== 'platform') return;
+    if (s === 'failing') speak('react', 'Uh-oh. Retrying…', 2000); else if (s === 'open') speak('react', 'Breaker open. No more calls!', 2400); else if (s === 'closed') speak('react', 'Phew. All good again.', 2400);
+  });
+  setInterval(() => {
+    const now = performance.now(), idle = now - moved;
+    g.classList.toggle('slip', curSec === 'contact'); g.classList.toggle('alarm', trouble && curSec === 'platform');
+    if (hideAt && now > hideAt) { hide(); if (idle > 5000) moved = now; return; }   /* a fresh 5 second wait before the next one */
+    if (hushed || document.hidden || g.classList.contains('alarm') || $('#nav').classList.contains('open')) return;
+    if (!told.has(curSec) && idle > 450 && kind !== 'react') return explain(curSec);
+    if (idle > 5000 && facts < 3 && kind !== 'react' && kind !== 'fact' && (!kind || now - shownAt > 5000)) { facts++; fact(); }
+  }, 250);
+  if (fine && !calm) addEventListener('pointermove', e => {
+    const r = g.getBoundingClientRect(), dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height * .35, d = Math.hypot(dx, dy) || 1, m = Math.min(3, d / 30);
+    eyes.style.transform = `translate(${(dx / d * m).toFixed(1)}px,${(dy / d * m).toFixed(1)}px)`;
+  }, { passive: true });
 }
 
 if (calm) setRate(90);
